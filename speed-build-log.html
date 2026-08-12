@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>S.P.E.E.D — Build Log: Phases 1–7</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f4f6f9;
+  --white:#ffffff;
+  --border:#e2e8f0;
+  --border2:#cbd5e1;
+  --text:#0f172a;
+  --text-mid:#334155;
+  --text-dim:#5b6b82;
+  --accent:#0369a1;
+  --accent-light:#e0f2fe;
+  --red:#dc2626; --red-bg:#fef2f2; --red-border:#fecaca;
+  --orange:#ea580c; --orange-bg:#fff7ed; --orange-border:#fed7aa;
+  --yellow:#d97706; --yellow-bg:#fffbeb; --yellow-border:#fde68a;
+  --green:#16a34a; --green-bg:#f0fdf4; --green-border:#bbf7d0;
+  --mono:'DM Mono',monospace;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;}
+
+/* ── LAYOUT ── */
+#shell{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+#sidebar{
+  width:264px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 30px;
+}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 22px 20px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+.sb-ring{width:30px;height:30px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0;}
+.sb-title{font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:var(--text);text-transform:uppercase;}
+.sb-sub{font-size:0.68rem;color:var(--text-dim);letter-spacing:0.04em;margin-top:1px;}
+.sb-section-label{font-size:0.65rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);padding:0 22px;margin-bottom:8px;}
+.sb-nav{display:flex;flex-direction:column;margin-bottom:22px;}
+.sb-link{
+  display:flex;align-items:center;gap:10px;padding:8px 22px;font-size:0.82rem;color:var(--text-mid);
+  text-decoration:none;border-left:2.5px solid transparent;transition:all 0.15s;
+}
+.sb-link:hover{background:var(--bg);color:var(--text);}
+.sb-link.active{border-left-color:var(--accent);background:var(--accent-light);color:var(--accent);font-weight:600;}
+.sb-num{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);flex-shrink:0;width:20px;}
+.sb-link.active .sb-num{color:var(--accent);}
+.sb-note{margin:0 22px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:0.72rem;color:var(--text-dim);line-height:1.55;}
+
+/* MAIN */
+#main{flex:1;display:flex;justify-content:center;padding:56px 40px 120px;}
+#content{width:100%;max-width:740px;}
+
+/* HERO */
+#hero{margin-bottom:52px;}
+.hero-eyebrow{font-family:var(--mono);font-size:0.75rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.hero-title{font-size:2.1rem;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:14px;}
+.hero-desc{font-size:0.98rem;color:var(--text-mid);line-height:1.7;max-width:620px;}
+.hero-desc strong{color:var(--text);}
+
+/* Architecture diagram box */
+.diagram-box{
+  margin-top:26px;background:var(--text);border-radius:var(--radius);padding:22px 24px;overflow-x:auto;
+}
+.diagram-box pre{font-family:var(--mono);font-size:0.72rem;line-height:1.55;color:#cbd5e1;white-space:pre;}
+.diagram-box .hl{color:#7dd3fc;}
+.diagram-box .hl2{color:#86efac;}
+
+/* Parts table */
+.parts-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:0.82rem;}
+.parts-table th{text-align:left;padding:8px 10px;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);border-bottom:1.5px solid var(--border2);}
+.parts-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text-mid);}
+.parts-table td:first-child{color:var(--text);font-weight:600;}
+.parts-table .ph-tag{font-family:var(--mono);font-size:0.68rem;color:var(--accent);background:var(--accent-light);padding:2px 7px;border-radius:4px;}
+
+/* PHASE SECTIONS */
+.phase{padding-top:70px;margin-top:-20px;border-top:1px solid var(--border);margin-bottom:8px;}
+.phase:first-of-type{border-top:none;}
+.phase-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.phase-num{font-family:var(--mono);font-size:0.78rem;font-weight:600;letter-spacing:0.12em;color:var(--accent);}
+.phase-tag{font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:2px 9px;border-radius:4px;}
+.phase-tag.hw{background:var(--accent-light);color:var(--accent);}
+.phase-tag.sw{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.phase-tag.both{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-border);}
+.phase-title{font-size:1.55rem;font-weight:700;letter-spacing:-0.015em;color:var(--text);margin-bottom:16px;}
+
+h3{font-size:1.02rem;font-weight:700;color:var(--text);margin:28px 0 10px;}
+h4{font-size:0.86rem;font-weight:700;color:var(--text-mid);margin:18px 0 8px;letter-spacing:0.02em;}
+p{color:var(--text-mid);margin-bottom:12px;}
+p strong, li strong{color:var(--text);}
+ul,ol{color:var(--text-mid);margin:0 0 14px 22px;}
+li{margin-bottom:6px;}
+code.inline{font-family:var(--mono);font-size:0.85em;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1.5px 6px;color:var(--accent);}
+
+/* Code blocks */
+.code-block{position:relative;margin:14px 0 18px;border-radius:9px;overflow:hidden;border:1px solid #1e293b;}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:#1e293b;padding:7px 14px;}
+.code-lang{font-family:var(--mono);font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;}
+.copy-btn{font-family:'DM Sans',sans-serif;font-size:0.68rem;font-weight:600;background:transparent;border:1px solid #334155;color:#94a3b8;padding:3px 10px;border-radius:5px;cursor:pointer;transition:all 0.15s;}
+.copy-btn:hover{border-color:#64748b;color:#e2e8f0;}
+.copy-btn.copied{border-color:var(--green);color:var(--green);}
+pre.code{margin:0;padding:16px 18px;background:#0f172a;overflow-x:auto;}
+pre.code code{font-family:var(--mono);font-size:0.78rem;line-height:1.6;color:#e2e8f0;white-space:pre;}
+.tok-c{color:#64748b;} .tok-s{color:#86efac;} .tok-k{color:#7dd3fc;} .tok-f{color:#fca5a5;} .tok-n{color:#fbbf24;}
+
+/* Callouts */
+.callout{border-radius:9px;padding:14px 18px;margin:16px 0;border:1.5px solid;display:flex;gap:12px;}
+.callout-icon{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;margin-top:1px;}
+.callout-body{flex:1;}
+.callout-title{font-size:0.76rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
+.callout-body p{margin-bottom:0;font-size:0.86rem;line-height:1.6;}
+.callout.checkpoint{background:var(--green-bg);border-color:var(--green-border);}
+.callout.checkpoint .callout-icon{background:var(--green);color:#fff;}
+.callout.checkpoint .callout-title{color:var(--green);}
+.callout.heads-up{background:var(--orange-bg);border-color:var(--orange-border);}
+.callout.heads-up .callout-icon{background:var(--orange);color:#fff;}
+.callout.heads-up .callout-title{color:var(--orange);}
+.callout.decision{background:var(--accent-light);border-color:#bae6fd;}
+.callout.decision .callout-icon{background:var(--accent);color:#fff;}
+.callout.decision .callout-title{color:var(--accent);}
+
+/* Troubleshooting details */
+details.trouble{margin:18px 0;border:1px solid var(--border2);border-radius:9px;overflow:hidden;}
+details.trouble summary{
+  cursor:pointer;padding:11px 16px;background:var(--bg);font-size:0.82rem;font-weight:600;color:var(--text-mid);
+  display:flex;align-items:center;gap:8px;list-style:none;user-select:none;
+}
+details.trouble summary::-webkit-details-marker{display:none;}
+details.trouble summary::before{content:'▸';font-size:0.7rem;color:var(--text-dim);transition:transform 0.2s;}
+details.trouble[open] summary::before{transform:rotate(90deg);}
+.trouble-body{padding:4px 16px 14px;}
+.trouble-item{padding:10px 0;border-top:1px solid var(--border);}
+.trouble-item:first-child{border-top:none;}
+.trouble-q{font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:3px;}
+.trouble-a{font-size:0.8rem;color:var(--text-dim);line-height:1.6;}
+
+/* Wiring quick ref */
+.wiring{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:14px 18px;margin:14px 0 18px;}
+.wiring-row{display:flex;gap:14px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.8rem;}
+.wiring-row:last-child{border-bottom:none;}
+.wiring-from{font-family:var(--mono);color:var(--accent);width:110px;flex-shrink:0;font-size:0.76rem;}
+.wiring-to{color:var(--text-mid);}
+
+/* End of doc */
+#footer-note{margin-top:60px;padding:22px 24px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);}
+#footer-note h4{margin-top:0;}
+</style>
+</head>
+<body>
+<div id="shell">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-ring">SP</div>
+      <div>
+        <div class="sb-title">S.P.E.E.D</div>
+        <div class="sb-sub">Build Log · Phases 1–7</div>
+      </div>
+    </div>
+    <div class="sb-section-label">Contents</div>
+    <div class="sb-nav" id="sb-nav">
+      <a class="sb-link" href="#overview"><span class="sb-num">—</span>Overview</a>
+      <a class="sb-link" href="#phase-1"><span class="sb-num">01</span>Pi Communication</a>
+      <a class="sb-link" href="#phase-2"><span class="sb-num">02</span>Arduino → Pi (BMI)</a>
+      <a class="sb-link" href="#phase-3"><span class="sb-num">03</span>MAX30102 + Temp</a>
+      <a class="sb-link" href="#phase-4"><span class="sb-num">04</span>Omron Bluetooth</a>
+      <a class="sb-link" href="#phase-5"><span class="sb-num">05</span>Patient GUI, End-to-End</a>
+      <a class="sb-link" href="#phase-6"><span class="sb-num">06</span>Mouse-Free Start/Stop</a>
+      <a class="sb-link" href="#phase-7"><span class="sb-num">07</span>Patient → Pi Record</a>
+    </div>
+    <div class="sb-note">Work through these in order. Each phase ends with a <strong style="color:var(--green)">checkpoint</strong> — don't start the next phase until you can actually demonstrate it.</div>
+  </nav>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div id="content">
+
+      <section id="overview">
+        <div id="hero">
+          <div class="hero-eyebrow">Build Log</div>
+          <div class="hero-title">Getting S.P.E.E.D off localhost and onto real hardware</div>
+          <p class="hero-desc">
+            This covers the first seven phases of wiring your Patient and Staff GUIs to actual sensors on a Raspberry Pi 4:
+            proving the network path, bringing in height/weight/BMI from an Arduino, adding heart rate/SpO₂/temperature,
+            getting blood pressure off the Omron over Bluetooth, validating the full pipeline, replacing the mouse-driven
+            start with a physical control, and moving the confirmed patient record off the browser and onto the Pi.
+            <strong>Phases 8 (thermal printer) and 9 (Staff GUI migration) build directly on Phase 7</strong> and aren't
+            covered here — ask if you want those written up next.
+          </p>
+
+          <div class="diagram-box">
+<pre>                         <span class="hl">RASPBERRY PI 4</span>
+                    ┌─────────────────────┐
+                    │                     │
+ MAX30102 ─────────►│                     │   Phase 3 (I2C, direct)
+ MLX90614 ─────────►│   Python Backend    │   Phase 3 (I2C, direct)
+ Arduino  ─────────►│   + Flask API       │   Phase 2 (USB serial)
+ Omron BP ─────────►│                     │   Phase 4 (Bluetooth)
+                    │                     │
+                    └──────────┬──────────┘
+                               │  <span class="hl2">/api/vitals · /api/patients</span>
+                    ┌──────────┴──────────┐
+                    ▼                     ▼
+             <span class="hl">PATIENT GUI</span>             <span class="hl">STAFF GUI</span>
+             Kiosk Monitor           Staff Laptop
+             (Phases 1, 5, 6)        (Phase 9 — later)</pre>
+          </div>
+        </div>
+
+        <h3>What you'll need on hand</h3>
+        <table class="parts-table">
+          <tr><th>Component</th><th>Used in</th><th>Connects via</th></tr>
+          <tr><td>Raspberry Pi 4</td><td><span class="ph-tag">Phase 1</span></td><td>Network + everything else terminates here</td></tr>
+          <tr><td>Arduino Uno</td><td><span class="ph-tag">Phase 2</span></td><td>USB to Pi</td></tr>
+          <tr><td>VL53L0X (ToF distance)</td><td><span class="ph-tag">Phase 2</span></td><td>I2C to Arduino</td></tr>
+          <tr><td>HX711 + load cells</td><td><span class="ph-tag">Phase 2</span></td><td>Digital pins to Arduino</td></tr>
+          <tr><td>MAX30102 (HR/SpO₂)</td><td><span class="ph-tag">Phase 3</span></td><td>I2C directly to Pi</td></tr>
+          <tr><td>MLX90614 (IR temp)</td><td><span class="ph-tag">Phase 3</span></td><td>I2C directly to Pi</td></tr>
+          <tr><td>Omron HEM-7142T</td><td><span class="ph-tag">Phase 4</span></td><td>Bluetooth to Pi</td></tr>
+          <tr><td>Momentary push button</td><td><span class="ph-tag">Phase 6</span></td><td>GPIO pin + GND on Pi</td></tr>
+        </table>
+      </section>
+
+      <!-- ═══════════════ PHASE 1 ═══════════════ -->
+      <section class="phase" id="phase-1">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 01</span>
+          <span class="phase-tag sw">Software</span>
+        </div>
+        <h2 class="phase-title">Raspberry Pi Communication</h2>
+
+        <p>The goal here is narrow on purpose: prove that <code class="inline">Raspberry Pi ⇄ browser</code> works
+        over your network, using completely fake data. Every later phase assumes this pipe exists — if you build
+        sensor code before confirming the network path, and something breaks, you won't know whether the bug is in
+        the sensor or in the network. Isolate that variable first.</p>
+
+        <h3>Why Flask, and why <code class="inline">0.0.0.0</code></h3>
+        <p>Flask serves your existing <code class="inline">patient.html</code> and <code class="inline">staff.html</code>
+        directly, so the GUI and the API share an origin — the Patient GUI's <code class="inline">REAL_MODE_ENDPOINT = '/api/vitals'</code>
+        relative path just works, with no CORS configuration and no hardcoded Pi IP baked into the GUI's JS.
+        Binding to <code class="inline">0.0.0.0</code> instead of the default <code class="inline">127.0.0.1</code> is
+        what makes the server reachable from other devices on the network (like the staff laptop) — binding to
+        localhost only would make it invisible to anything but the Pi itself.</p>
+
+        <h3>Set up the Pi</h3>
+        <ol>
+          <li>Connect the Pi to the same network the staff laptop will be on (Wi-Fi via <code class="inline">raspi-config</code>, or Ethernet).</li>
+          <li>Find its IP address so other devices can reach it.</li>
+        </ol>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>hostname -I</code></pre>
+        </div>
+
+        <p>Write that IP down — the staff laptop will use <code class="inline">http://&lt;pi-ip&gt;:5000</code> to reach it later.</p>
+
+        <h4>Installing Flask</h4>
+        <p>Raspberry Pi OS (Bookworm and newer) blocks a bare <code class="inline">pip install</code> outside a virtual
+        environment (PEP 668) to protect the system Python. Pick one:</p>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash — option A, venv (recommended)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>python3 -m venv venv
+source venv/bin/activate
+pip install flask</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash — option B, system package</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>sudo apt update
+sudo apt install python3-flask</code></pre>
+        </div>
+        <p>If you use the venv, remember <code class="inline">source venv/bin/activate</code> every time you open a
+        new terminal to work on the project — it's easy to forget and then wonder why <code class="inline">flask</code>
+        "isn't installed."</p>
+
+        <h4>The test server</h4>
+        <p>Fake, jittering values on purpose — this proves polling actually works before any sensor is in the picture.</p>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python — app.py</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">from</span> flask <span class="tok-k">import</span> Flask, jsonify, send_from_directory
+<span class="tok-k">import</span> random
+
+app = Flask(__name__, static_folder=<span class="tok-s">'static'</span>, static_url_path=<span class="tok-s">''</span>)
+
+<span class="tok-c">@app.route('/api/vitals', methods=['GET'])</span>
+<span class="tok-k">def</span> <span class="tok-f">get_vitals</span>():
+    data = {
+        <span class="tok-s">"hr"</span>: round(70 + random.uniform(-4, 4)),
+        <span class="tok-s">"temp"</span>: round(36.6 + random.uniform(-0.2, 0.2), 1),
+        <span class="tok-s">"bpSys"</span>: round(120 + random.uniform(-5, 5)),
+        <span class="tok-s">"bpDia"</span>: round(78 + random.uniform(-4, 4)),
+        <span class="tok-s">"spo2"</span>: round(97 + random.uniform(-1, 1)),
+        <span class="tok-s">"height"</span>: 168.4,
+        <span class="tok-s">"weight"</span>: 65.2,
+    }
+    <span class="tok-k">return</span> jsonify(data)
+
+<span class="tok-c">@app.route('/')</span>
+<span class="tok-k">def</span> <span class="tok-f">serve_patient</span>():
+    <span class="tok-k">return</span> send_from_directory(app.static_folder, <span class="tok-s">'patient.html'</span>)
+
+<span class="tok-c">@app.route('/staff')</span>
+<span class="tok-k">def</span> <span class="tok-f">serve_staff</span>():
+    <span class="tok-k">return</span> send_from_directory(app.static_folder, <span class="tok-s">'staff.html'</span>)
+
+<span class="tok-k">if</span> __name__ == <span class="tok-s">'__main__'</span>:
+    app.run(host=<span class="tok-s">'0.0.0.0'</span>, port=5000, debug=<span class="tok-k">True</span>)</code></pre>
+        </div>
+
+        <p>Run it, then test from any device on the network:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>python3 app.py
+curl http://&lt;pi-ip&gt;:5000/api/vitals</code></pre>
+        </div>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p><code class="inline">curl</code> returns JSON with slightly different numbers each time you run it, and
+            opening <code class="inline">http://&lt;pi-ip&gt;:5000/</code> in a browser, clicking <strong>Real Mode</strong>,
+            shows the vitals cards updating once a second on their own.</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">Connection refused / times out from another device</div>
+            <div class="trouble-a">Double-check you used <code class="inline">0.0.0.0</code>, not <code class="inline">127.0.0.1</code>, and that the IP you're hitting matches the current <code class="inline">hostname -I</code> output — it can change if the Pi reconnects to Wi-Fi.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Address already in use</div>
+            <div class="trouble-a">A previous run is still holding port 5000. Find and kill it: <code class="inline">sudo lsof -i:5000</code> then <code class="inline">kill &lt;pid&gt;</code>, or just pick a different port.</div></div>
+            <div class="trouble-item"><div class="trouble-q">CORS errors in the browser console</div>
+            <div class="trouble-a">Only happens if the GUI is loaded from somewhere other than the Pi (e.g. opened as a local file, or served by a different tool). Serving <code class="inline">patient.html</code> from Flask itself, as above, avoids this entirely.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Before real deployment</div>
+            <div class="trouble-a"><code class="inline">debug=True</code> is convenient during development (auto-reload, detailed error pages) but shouldn't ship on the kiosk — it exposes a debugger that can execute code if someone reaches it. Turn it off once you're past Phase 7.</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═══════════════ PHASE 2 ═══════════════ -->
+      <section class="phase" id="phase-2">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 02</span>
+          <span class="phase-tag hw">Hardware + Software</span>
+        </div>
+        <h2 class="phase-title">Arduino → Raspberry Pi (Height / Weight / BMI)</h2>
+
+        <p>The Arduino owns two sensors — a VL53L0X time-of-flight distance sensor for height and an HX711 load-cell
+        amplifier for weight — and streams readings to the Pi over USB serial. The Pi parses the stream and folds it
+        into the same <code class="inline">/api/vitals</code> response Phase 1 was already serving.</p>
+
+        <h3>Wiring, at a glance</h3>
+        <div class="wiring">
+          <div class="wiring-row"><div class="wiring-from">VL53L0X</div><div class="wiring-to">SDA/SCL → Arduino I2C pins (A4/A5 on Uno), VIN → 5V, GND → GND. Mount it overhead, facing straight down at the platform.</div></div>
+          <div class="wiring-row"><div class="wiring-from">Load cells</div><div class="wiring-to">Wire the bridge outputs (E+/E−/A+/A−) into the HX711's load-cell input terminals.</div></div>
+          <div class="wiring-row"><div class="wiring-from">HX711</div><div class="wiring-to">DT and SCK → any two Arduino digital pins, VCC → 5V, GND → GND.</div></div>
+          <div class="wiring-row"><div class="wiring-from">Arduino</div><div class="wiring-to">USB → Raspberry Pi (this also powers the Arduino — no separate supply needed).</div></div>
+        </div>
+
+        <h3>Calibrate before you trust either sensor</h3>
+        <ul>
+          <li><strong>HX711:</strong> tare it with nothing on the platform to zero out the baseline, then place a known weight on it and compute <code class="inline">calibration_factor = raw_reading / known_weight</code>. Every subsequent raw reading gets divided by that factor.</li>
+          <li><strong>VL53L0X:</strong> measure the fixed mounting height once (sensor to platform, empty), then <code class="inline">height = mount_height − measured_distance</code> when a patient is standing under it.</li>
+        </ul>
+
+        <div class="callout decision">
+          <div class="callout-icon">i</div>
+          <div class="callout-body">
+            <div class="callout-title">One change worth making from the original plan</div>
+            <p>Rather than the Arduino sending three separate lines (<code class="inline">HEIGHT:...</code>, <code class="inline">WEIGHT:...</code>, <code class="inline">BMI:...</code>), send <strong>one JSON object per reading</strong> on a single line. Three separate lines can desync if one gets dropped mid-transmission — you'd end up pairing a fresh height with a stale weight. A single line is atomic: either the whole reading arrived, or it didn't and you skip it. Also, compute BMI on the <em>Pi</em>, not the Arduino — one source of truth for a derived value avoids it ever going stale relative to height/weight.</p>
+          </div>
+        </div>
+
+        <h3>Arduino sketch (skeleton)</h3>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">cpp — arduino</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">void</span> <span class="tok-f">setup</span>() {
+  Serial.begin(<span class="tok-n">115200</span>);
+  <span class="tok-c">// init VL53L0X + HX711 here</span>
+}
+
+<span class="tok-k">void</span> <span class="tok-f">loop</span>() {
+  <span class="tok-k">float</span> height_cm = readHeight();   <span class="tok-c">// your VL53L0X read + offset math</span>
+  <span class="tok-k">float</span> weight_kg = readWeight();   <span class="tok-c">// your calibrated HX711 read</span>
+
+  Serial.print(<span class="tok-s">"{\"height\":"</span>);
+  Serial.print(height_cm, <span class="tok-n">1</span>);
+  Serial.print(<span class="tok-s">",\"weight\":"</span>);
+  Serial.print(weight_kg, <span class="tok-n">1</span>);
+  Serial.println(<span class="tok-s">"}"</span>);
+
+  delay(<span class="tok-n">500</span>);
+}</code></pre>
+        </div>
+
+        <h3>Reading it on the Pi</h3>
+        <p>Find the port first — an Arduino Uno usually shows up as <code class="inline">/dev/ttyACM0</code>:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>ls /dev/ttyACM*
+sudo usermod -a -G dialout $USER   <span class="tok-c"># then log out/in, or reboot</span></code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python — serial_reader.py</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">import</span> serial, json, time, threading
+
+ser = serial.Serial(<span class="tok-s">'/dev/ttyACM0'</span>, <span class="tok-n">115200</span>, timeout=<span class="tok-n">1</span>)
+time.sleep(<span class="tok-n">2</span>)  <span class="tok-c"># opening the port resets the Arduino — give it a moment</span>
+
+<span class="tok-k">def</span> <span class="tok-f">read_loop</span>(shared_state, lock):
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        line = ser.readline().decode(<span class="tok-s">'utf-8'</span>, errors=<span class="tok-s">'ignore'</span>).strip()
+        <span class="tok-k">if</span> <span class="tok-k">not</span> line:
+            <span class="tok-k">continue</span>
+        <span class="tok-k">try</span>:
+            reading = json.loads(line)
+            <span class="tok-k">with</span> lock:
+                shared_state[<span class="tok-s">'height'</span>] = reading.get(<span class="tok-s">'height'</span>)
+                shared_state[<span class="tok-s">'weight'</span>] = reading.get(<span class="tok-s">'weight'</span>)
+        <span class="tok-k">except</span> json.JSONDecodeError:
+            <span class="tok-k">continue</span>  <span class="tok-c"># malformed/partial line — just skip it</span></code></pre>
+        </div>
+
+        <p>This <code class="inline">shared_state</code> dict plus <code class="inline">lock</code> pattern is the same
+        one Phase 3 plugs into — every sensor thread writes into one shared dict, and the Flask route just reads a
+        snapshot of it, never blocking on sensor I/O inside a request handler.</p>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p>Run <code class="inline">serial_reader.py</code> standalone (print the shared dict in a loop) <em>before</em> wiring it into Flask. Step on the platform / press the load cell and watch live height and weight values change in the terminal.</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">Permission denied on /dev/ttyACM0</div>
+            <div class="trouble-a">Your user isn't in the <code class="inline">dialout</code> group yet — see the command above, then log out and back in (group membership doesn't apply retroactively to an open session).</div></div>
+            <div class="trouble-item"><div class="trouble-q">Arduino seems to reset every time the Pi connects</div>
+            <div class="trouble-a">Normal — opening a serial connection toggles DTR, which resets most Arduino Unos. The <code class="inline">time.sleep(2)</code> after opening the port is there specifically to ride that out before you start reading.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Garbled/partial text instead of clean JSON</div>
+            <div class="trouble-a">Baud rate mismatch between <code class="inline">Serial.begin()</code> on the Arduino and the Python <code class="inline">serial.Serial()</code> call — they must match exactly.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Weight reading drifts over time</div>
+            <div class="trouble-a">Load cells drift with temperature and time. Plan to re-tare periodically (e.g. on kiosk startup) rather than calibrating once and assuming it holds forever.</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═══════════════ PHASE 3 ═══════════════ -->
+      <section class="phase" id="phase-3">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 03</span>
+          <span class="phase-tag hw">Hardware + Software</span>
+        </div>
+        <h2 class="phase-title">MAX30102 (HR/SpO₂) + MLX90614 (Temperature)</h2>
+
+        <p>Unlike the Arduino sensors, these two connect straight to the Pi's own I2C bus — no intermediate
+        microcontroller. Enable I2C first:</p>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>sudo raspi-config   <span class="tok-c"># Interface Options → I2C → Enable → reboot</span>
+i2cdetect -y 1      <span class="tok-c"># should show 0x57 (MAX30102) and 0x5A (MLX90614)</span></code></pre>
+        </div>
+
+        <h3>MLX90614 — the easier of the two</h3>
+        <p>Adafruit's CircuitPython library for this sensor is the well-trodden path and works on the Pi via Blinka:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">import</span> board, busio, adafruit_mlx90614
+
+i2c = busio.I2C(board.SCL, board.SDA)
+mlx = adafruit_mlx90614.MLX90614(i2c)
+temp_c = mlx.object_temperature  <span class="tok-c"># not ambient_temperature — object = what it's pointed at</span></code></pre>
+        </div>
+        <p>Keep the sensor close to and perpendicular to the skin (forehead or wrist) — off-angle or distant readings
+        skew low, since it's measuring infrared radiation from whatever's in its field of view, which at a distance
+        or angle may partly be surrounding air.</p>
+
+        <h3>MAX30102 — budget real research time here</h3>
+        <div class="callout heads-up">
+          <div class="callout-icon">!</div>
+          <div class="callout-body">
+            <div class="callout-title">Heads up</div>
+            <p>This is the hardest sensor in the whole build. The raw MAX30102 chip only gives you a stream of raw
+            red/infrared light intensity from its FIFO buffer — turning that into a heart rate and SpO₂ number is a
+            real signal-processing problem (photoplethysmography), not a register read. Don't assume this is a
+            quick afternoon like the MLX90614.</p>
+          </div>
+        </div>
+        <p>Two realistic paths:</p>
+        <ul>
+          <li><strong>Plan A — raw MAX30102:</strong> search for existing Raspberry Pi + MAX30102 Python projects and
+          treat their code as a reference to adapt, not something to trust blindly — quality varies a lot. Expect to
+          spend real time validating the HR/SpO₂ output against a known-good pulse oximeter before trusting it on a
+          patient.</li>
+          <li><strong>Plan B — a sensor module with the DSP already done on-board</strong> (some "bio sensor hub"
+          style breakouts pair the raw photodiode with a co-processor that outputs finished HR/SpO₂ numbers directly
+          over I2C). Worth researching current options before committing — it trades a bit of hardware cost for
+          skipping the DSP work entirely, which may be the better trade if your timeline is tight.</li>
+        </ul>
+        <p>If Phase 3 is taking longer than the rest of the phases combined, that's a signal to switch to Plan B
+        rather than push forward on Plan A out of momentum.</p>
+
+        <h3>Tying both into the shared state</h3>
+        <p>Same pattern as Phase 2 — one background thread polling both I2C sensors, writing into the same locked
+        shared dict:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python — i2c_reader.py</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">import</span> time
+
+<span class="tok-k">def</span> <span class="tok-f">i2c_loop</span>(shared_state, lock, mlx, hr_spo2_sensor):
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        temp_c = mlx.object_temperature
+        hr, spo2 = hr_spo2_sensor.read()  <span class="tok-c"># whatever your Plan A/B driver exposes</span>
+        <span class="tok-k">with</span> lock:
+            shared_state[<span class="tok-s">'temp'</span>] = round(temp_c, <span class="tok-n">1</span>)
+            shared_state[<span class="tok-s">'hr'</span>] = hr
+            shared_state[<span class="tok-s">'spo2'</span>] = spo2
+        time.sleep(<span class="tok-n">1</span>)</code></pre>
+        </div>
+        <p>The Flask route for <code class="inline">/api/vitals</code> now just returns a copy of
+        <code class="inline">shared_state</code> — it never talks to a sensor directly inside the request handler.
+        Two background threads (Phase 2's serial reader, Phase 3's I2C reader) are the only things that touch
+        hardware; the HTTP layer just reads whatever they most recently wrote.</p>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p><code class="inline">/api/vitals</code> now returns real <code class="inline">hr</code>,
+            <code class="inline">temp</code>, and <code class="inline">spo2</code>, alongside the real
+            <code class="inline">height</code>/<code class="inline">weight</code> from Phase 2 — only
+            <code class="inline">bpSys</code>/<code class="inline">bpDia</code> are still fake, until Phase 4.</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">i2cdetect shows nothing at 0x57 or 0x5A</div>
+            <div class="trouble-a">Check wiring polarity and that I2C is actually enabled after the reboot. Loose SDA/SCL connections are the most common cause.</div></div>
+            <div class="trouble-item"><div class="trouble-q">HR/SpO₂ readings are noisy or jump around</div>
+            <div class="trouble-a">Motion artifacts — the MAX30102 needs a steady, firm (but not crushing) contact with skin, typically a fingertip, with minimal movement during the read window.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Temperature reads consistently low</div>
+            <div class="trouble-a">Usually a distance/angle issue with the MLX90614 — bring it closer and point it straight at the skin rather than at an angle.</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═══════════════ PHASE 4 ═══════════════ -->
+      <section class="phase" id="phase-4">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 04</span>
+          <span class="phase-tag hw">Hardware + Software</span>
+        </div>
+        <h2 class="phase-title">Omron HEM-7142T over Bluetooth</h2>
+
+        <p>Treat this as a research task first, a coding task second. Pairing the Omron with the Pi is necessary but
+        not sufficient — most consumer Bluetooth blood-pressure monitors implement a standardized health-device
+        protocol rather than exposing a simple custom characteristic you can just subscribe to, so "it's paired" and
+        "Python can read a measurement from it" are two different milestones.</p>
+
+        <h3>Step-by-step diagnosis</h3>
+        <ol>
+          <li>Scan for and identify the device: <code class="inline">bluetoothctl scan on</code>, note its MAC address.</li>
+          <li>Pair and trust it: <code class="inline">bluetoothctl pair &lt;mac&gt;</code>, then <code class="inline">trust &lt;mac&gt;</code>.</li>
+          <li>Enumerate what it actually exposes — this is the step that tells you which path you're on. Use
+          <code class="inline">bluetoothctl</code>'s menu, or the Python <code class="inline">bleak</code> library's
+          service discovery, to list GATT services and characteristics.</li>
+        </ol>
+
+        <div class="callout decision">
+          <div class="callout-icon">i</div>
+          <div class="callout-body">
+            <div class="callout-title">What you're looking for</div>
+            <p>The Bluetooth SIG defines a standard <strong>Blood Pressure Service</strong>
+            (UUID <code class="inline">0x1810</code>) with a <strong>Blood Pressure Measurement</strong> characteristic
+            (UUID <code class="inline">0x2A35</code>). If the Omron exposes these standard UUIDs, you're on the easy
+            path — any generic BLE blood-pressure reader code will work against it. If it doesn't, the device likely
+            only talks to its own app via a proprietary protocol or relays through Omron's cloud service, and local
+            reads may not be realistically achievable for this specific model. Confirm which situation you're in
+            <em>before</em> writing more code — check Omron's developer resources and community
+            reverse-engineering discussions for the exact model.</p>
+          </div>
+        </div>
+
+        <p>If the standard GATT service is present, note two things about the spec itself: the measurement is
+        <em>pushed via notify</em>, not returned from a simple read, and it only fires once a reading completes on
+        the device — you subscribe and wait, you don't poll. The payload format is a flags byte followed by
+        IEEE-11073 16-bit SFLOAT values for systolic, diastolic, and mean arterial pressure, which needs a small
+        decode step (not plain integers).</p>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python — bp_discover.py (bleak)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">import</span> asyncio
+<span class="tok-k">from</span> bleak <span class="tok-k">import</span> BleakClient
+
+BP_SERVICE_UUID = <span class="tok-s">"00001810-0000-1000-8000-00805f9b34fb"</span>
+BP_MEASUREMENT_UUID = <span class="tok-s">"00002a35-0000-1000-8000-00805f9b34fb"</span>
+
+<span class="tok-k">async</span> <span class="tok-k">def</span> <span class="tok-f">main</span>(address):
+    <span class="tok-k">async</span> <span class="tok-k">with</span> BleakClient(address) <span class="tok-k">as</span> client:
+        services = client.services
+        <span class="tok-k">for</span> s <span class="tok-k">in</span> services:
+            print(<span class="tok-s">"Service:"</span>, s.uuid)
+            <span class="tok-k">for</span> c <span class="tok-k">in</span> s.characteristics:
+                print(<span class="tok-s">"  Characteristic:"</span>, c.uuid, c.properties)
+        <span class="tok-c"># if BP_SERVICE_UUID showed up above, subscribe to notifications on it:</span>
+        <span class="tok-k">def</span> <span class="tok-f">handle_reading</span>(sender, data: bytearray):
+            print(<span class="tok-s">"Raw BP payload:"</span>, data.hex())
+            <span class="tok-c"># decode flags byte + SFLOAT fields from `data` here</span>
+        <span class="tok-k">await</span> client.start_notify(BP_MEASUREMENT_UUID, handle_reading)
+        <span class="tok-k">await</span> asyncio.sleep(<span class="tok-n">120</span>)  <span class="tok-c"># wait for a measurement on the device</span>
+
+asyncio.run(main(<span class="tok-s">"XX:XX:XX:XX:XX:XX"</span>))</code></pre>
+        </div>
+
+        <div class="callout heads-up">
+          <div class="callout-icon">!</div>
+          <div class="callout-body">
+            <div class="callout-title">Have a fallback ready</div>
+            <p>This phase carries the most integration risk in the whole build. If service discovery shows no
+            standard BP characteristic and no accessible proprietary one either, don't let it block the rest of the
+            project — a manual entry field for systolic/diastolic on the Staff or Patient GUI is a reasonable
+            fallback so Phases 5–7 aren't stuck waiting on Bluetooth reverse-engineering.</p>
+          </div>
+        </div>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p>A standalone script — not yet wired into Flask — prints real systolic/diastolic numbers to the
+            terminal after you take a reading on the physical Omron device.</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">Device disappears after a few seconds</div>
+            <div class="trouble-a">Many BP monitors only advertise over BLE briefly — right after a measurement, or while in an explicit pairing mode. Check the device manual for exactly how/when it exposes Bluetooth rather than assuming it's always discoverable.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Permission errors running BLE scans</div>
+            <div class="trouble-a">BLE scanning on Linux commonly needs elevated capabilities on the Python binary, or running as root during development. Don't leave it running as root in the final deployment — grant the specific <code class="inline">cap_net_admin</code>/<code class="inline">cap_net_raw</code> capabilities instead.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Connects but no notification ever fires</div>
+            <div class="trouble-a">Confirm you subscribed to the exact right characteristic UUID, and that you're triggering an actual measurement on the physical device while the script is connected and waiting.</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═══════════════ PHASE 5 ═══════════════ -->
+      <section class="phase" id="phase-5">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 05</span>
+          <span class="phase-tag sw">Validation</span>
+        </div>
+        <h2 class="phase-title">Patient GUI, End-to-End</h2>
+
+        <p>Nothing new gets built in this phase — it's validation. With Phases 2–4 now feeding real values into the
+        shared vitals dict, walk through the entire pipeline once, end to end: physical sensors → background
+        threads on the Pi → <code class="inline">/api/vitals</code> → Patient GUI's Real Mode polling →
+        triage calculation.</p>
+
+        <h3>Cross-check against known-good instruments</h3>
+        <ul>
+          <li>HR/SpO₂ against a validated pulse oximeter worn at the same time.</li>
+          <li>Temperature against a standard thermometer.</li>
+          <li>Height against a tape measure, weight against a bathroom scale.</li>
+          <li>Blood pressure against a separate, previously-validated cuff.</li>
+        </ul>
+        <p>Don't trust any sensor's output for patient use until it's been cross-checked at least a handful of
+        times against a known-good reference.</p>
+
+        <h3>The existing fail-safe, and its blind spot</h3>
+        <p>Your Patient GUI already refuses to enable <code class="inline">Confirm and Register</code> until all six
+        vitals fields are non-null — a solid fail-safe that's already built. Its blind spot is that if one sensor
+        thread silently stalls (say, the Bluetooth connection to the Omron drops), the patient just sees a button
+        that never activates, with no indication of <em>which</em> reading is missing. That's worth flagging as a
+        future enhancement — surfacing which specific vital is still pending — without necessarily building it
+        during this phase.</p>
+
+        <h3>Freshness, not just presence</h3>
+        <p>A field being non-null doesn't mean it's current — if a sensor thread dies after one successful read,
+        <code class="inline">shared_state</code> will happily keep serving that same stale value forever with no
+        indication anything's wrong. Worth having each background thread stamp a
+        <code class="inline">last_updated</code> timestamp alongside its value in the shared dict now, even if
+        nothing consumes it yet — it's the foundation for a future staleness check (e.g. treat a reading as invalid
+        if it's more than N seconds old).</p>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p>Stand at the kiosk, go through a full scan on your own body with real sensors, and get a believable,
+            cross-checked triage result out the other end — no fake data anywhere in the loop.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ PHASE 6 ═══════════════ -->
+      <section class="phase" id="phase-6">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 06</span>
+          <span class="phase-tag both">Hardware + GUI change</span>
+        </div>
+        <h2 class="phase-title">Mouse-Free Start / Stop</h2>
+
+        <p>Right now, selecting Real Mode immediately starts polling. This phase replaces that with an explicit
+        state machine — <strong>waiting → collecting → complete</strong> — triggered by a physical control instead
+        of a mouse click, so a patient with no mouse or keyboard experience can still operate the kiosk.</p>
+
+        <h3>The button</h3>
+        <p>A single momentary push-button between a GPIO pin and ground. Use <code class="inline">gpiozero</code>'s
+        <code class="inline">Button</code> class rather than raw edge detection — it handles debouncing for you:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">from</span> gpiozero <span class="tok-k">import</span> Button
+
+start_button = Button(<span class="tok-n">17</span>)  <span class="tok-c"># BCM pin 17, other leg to GND</span>
+
+<span class="tok-k">def</span> <span class="tok-f">on_press</span>():
+    <span class="tok-k">with</span> lock:
+        shared_state[<span class="tok-s">'scan_state'</span>] = <span class="tok-s">'collecting'</span>
+
+start_button.when_pressed = on_press</code></pre>
+        </div>
+
+        <h3>Wiring it into the app</h3>
+        <p>Add a small new endpoint the Patient GUI polls alongside <code class="inline">/api/vitals</code>:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-c">@app.route('/api/scan-state', methods=['GET'])</span>
+<span class="tok-k">def</span> <span class="tok-f">get_scan_state</span>():
+    <span class="tok-k">with</span> lock:
+        <span class="tok-k">return</span> jsonify({<span class="tok-s">'state'</span>: shared_state.get(<span class="tok-s">'scan_state'</span>, <span class="tok-s">'waiting'</span>)})</code></pre>
+        </div>
+        <p>On the GUI side, the concept is: hold in a dimmed "Press START to begin" waiting state, and only call the
+        existing <code class="inline">startRealMode()</code> once <code class="inline">/api/scan-state</code> reports
+        <code class="inline">collecting</code> — instead of <code class="inline">applyMode()</code> calling it
+        immediately the way it does today.</p>
+
+        <div class="callout decision">
+          <div class="callout-icon">i</div>
+          <div class="callout-body">
+            <div class="callout-title">Test the logic before the wiring is done</div>
+            <p>Bind a keyboard key (spacebar is a reasonable choice) to flip the same waiting → collecting state
+            during development, so the state-machine logic can be built and tested before the physical button is
+            soldered in. Same principle as earlier phases: prove the software logic and the hardware separately,
+            then connect them, rather than debugging both changes at once.</p>
+          </div>
+        </div>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p>Loading the kiosk page, or switching to Real Mode, does <em>not</em> start the scan by itself.
+            Pressing the physical button (or the spacebar during bench testing) is what makes the vitals area come
+            alive.</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">GPIO access denied</div>
+            <div class="trouble-a">Add your user to the <code class="inline">gpio</code> group, same idea as the <code class="inline">dialout</code> group in Phase 2.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Button seems to trigger twice per press</div>
+            <div class="trouble-a"><code class="inline">gpiozero</code> debounces by default, but double-check your wiring isn't floating (missing pull-up/pull-down) if it still happens.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Next patient's screen shows stale "collecting" data instantly</div>
+            <div class="trouble-a">Make sure <code class="inline">scan_state</code> resets to <code class="inline">waiting</code> server-side once a patient confirms (Phase 7) — otherwise the next person inherits whatever state the previous scan left behind.</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═══════════════ PHASE 7 ═══════════════ -->
+      <section class="phase" id="phase-7">
+        <div class="phase-eyebrow">
+          <span class="phase-num">PHASE 07</span>
+          <span class="phase-tag sw">Software</span>
+        </div>
+        <h2 class="phase-title">Patient Confirmation → Raspberry Pi</h2>
+
+        <p>This moves the source of truth for a confirmed patient record off the browser's <code class="inline">localStorage</code>
+        and onto the Pi, via a <code class="inline">POST /api/patients</code> endpoint. It's the foundation Phase 9
+        (Staff GUI reading from the same API) and Phase 8 (the printer firing off the same server-side event) both
+        build on.</p>
+
+        <h3>Storage: start simple, know the upgrade path</h3>
+        <p>An in-memory Python list is fine to start — it matches the project's current scale. Its real limitation:
+        a Pi restart or power loss wipes it completely. The moment that risk actually matters for your deployment,
+        swapping to a local SQLite file is a small change that buys real durability across a reboot, without
+        needing a separate database server.</p>
+
+        <div class="callout decision">
+          <div class="callout-icon">i</div>
+          <div class="callout-body">
+            <div class="callout-title">Recompute triage server-side — don't just trust the browser</div>
+            <p>Your Patient GUI already computes NEWS2 score and triage color client-side in JavaScript
+            (<code class="inline">scoreHR</code>, <code class="inline">scoreSBP</code>, <code class="inline">scoreTemp</code>,
+            <code class="inline">scoreSpO2</code>, <code class="inline">triage</code>). Port those same functions to
+            Python and recompute triage on the Pi when a <code class="inline">POST /api/patients</code> arrives,
+            treating whatever the client sends as display-only rather than authoritative. A browser is comparatively
+            easy to tamper with or to have a bug in; for something that determines how urgently a patient gets seen,
+            the server should be the one source of truth for the actual score, not just a relay for whatever number
+            the client happened to compute.</p>
+          </div>
+        </div>
+
+        <p>Similarly, have the <strong>server</strong> assign the sequence number, not the client's
+        <code class="inline">nextSeq()</code> — that avoids two near-simultaneous confirmations racing each other to
+        the same number.</p>
+
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">python — minimal in-memory version</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code>patients = []
+next_seq = [<span class="tok-n">1</span>]
+
+<span class="tok-c">@app.route('/api/patients', methods=['POST'])</span>
+<span class="tok-k">def</span> <span class="tok-f">add_patient</span>():
+    body = request.get_json()
+    <span class="tok-c"># recompute using the ported NEWS2 functions — don't trust body['news2'] directly</span>
+    result = triage(body[<span class="tok-s">'hr'</span>], body[<span class="tok-s">'temp'</span>], body[<span class="tok-s">'bpSys'</span>], body[<span class="tok-s">'spo2'</span>])
+    record = {
+        <span class="tok-s">'seq'</span>: next_seq[<span class="tok-n">0</span>],
+        **body,
+        <span class="tok-s">'news2'</span>: result[<span class="tok-s">'score'</span>],
+        <span class="tok-s">'triage'</span>: result[<span class="tok-s">'color'</span>],
+        <span class="tok-s">'active'</span>: <span class="tok-k">True</span>,
+    }
+    next_seq[<span class="tok-n">0</span>] += <span class="tok-n">1</span>
+    patients.append(record)
+    <span class="tok-k">return</span> jsonify(record)
+
+<span class="tok-c">@app.route('/api/patients', methods=['GET'])</span>
+<span class="tok-k">def</span> <span class="tok-f">list_patients</span>():
+    <span class="tok-k">return</span> jsonify(patients)</code></pre>
+        </div>
+
+        <h3>The Patient GUI-side change</h3>
+        <p>Swap the confirm handler's local <code class="inline">saveQueue()</code> call for a fetch to the new
+        endpoint, and drive <code class="inline">showConfirmed()</code> off the <em>server's</em> response — which
+        now carries the authoritative <code class="inline">seq</code> and recomputed triage — rather than the
+        client's own guess:</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre class="code"><code><span class="tok-k">const</span> res = <span class="tok-k">await</span> fetch(<span class="tok-s">'/api/patients'</span>, {
+  method: <span class="tok-s">'POST'</span>,
+  headers: { <span class="tok-s">'Content-Type'</span>: <span class="tok-s">'application/json'</span> },
+  body: JSON.stringify({ hr, temp, bpSys, bpDia, spo2, height, weight, bmi })
+});
+<span class="tok-k">const</span> pt = <span class="tok-k">await</span> res.json();  <span class="tok-c">// use pt.seq and pt.triage, not locally computed ones</span>
+showConfirmed(pt, ...);</code></pre>
+        </div>
+        <p><code class="inline">localStorage</code> can stick around as a same-tab display cache if convenient, but it
+        should no longer be the write path — the POST to the Pi is.</p>
+
+        <div class="callout checkpoint">
+          <div class="callout-icon">✓</div>
+          <div class="callout-body">
+            <div class="callout-title">Checkpoint</div>
+            <p>Confirm a patient at the kiosk, then from a completely separate machine run
+            <code class="inline">curl http://&lt;pi-ip&gt;:5000/api/patients</code> and see that exact record with a
+            Pi-assigned sequence number — before the Staff GUI itself has been touched at all (that migration is
+            Phase 9).</p>
+          </div>
+        </div>
+
+        <details class="trouble">
+          <summary>Troubleshooting</summary>
+          <div class="trouble-body">
+            <div class="trouble-item"><div class="trouble-q">Flask sees an empty request body</div>
+            <div class="trouble-a">Make sure the fetch call includes <code class="inline">'Content-Type': 'application/json'</code> — without it, Flask's <code class="inline">request.get_json()</code> won't parse the body.</div></div>
+            <div class="trouble-item"><div class="trouble-q">Duplicate patient records from one confirm</div>
+            <div class="trouble-a">The confirm button already disables itself client-side, but treat that as a UX nicety, not a guarantee — a flaky network can still cause a retry. Worth a defensive check server-side too eventually (e.g. reject a second POST with identical vitals arriving within a few seconds).</div></div>
+          </div>
+        </details>
+      </section>
+
+      <div id="footer-note">
+        <h4>What's next</h4>
+        <p style="margin-bottom:0;">Phase 8 (thermal printer, fired only after a patient record is saved on the Pi)
+        and Phase 9 (migrating the Staff GUI's <code class="inline">loadQueue()</code> from <code class="inline">localStorage</code>
+        to <code class="inline">GET /api/patients</code>) both drop in cleanly on top of what Phase 7 set up. Say the
+        word when you're ready and I'll write those up in the same amount of detail.</p>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// Scrollspy — highlight the active sidebar link
+const links = document.querySelectorAll('.sb-link');
+const sections = [...links].map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+function updateActive(){
+  let current = sections[0];
+  const scrollPos = window.scrollY + 140;
+  sections.forEach(sec => { if(sec.offsetTop <= scrollPos) current = sec; });
+  links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current.id));
+}
+window.addEventListener('scroll', updateActive, {passive:true});
+updateActive();
+
+// Copy-to-clipboard for code blocks
+function copyCode(btn){
+  const code = btn.closest('.code-block').querySelector('pre.code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+  });
+}
+</script>
+</body>
+</html>
